@@ -1,7 +1,10 @@
 import { createContext } from "react";
 
 export const TodoContext = createContext({
-    todos:[],
+    todos:[]
+});
+
+export const TodoDispatchContext = createContext({
     addTodo:null,
     deleteTodo:null
 });
