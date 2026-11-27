@@ -1,59 +1,19 @@
-import { useEffect, useState } from 'react'
-import { supabase } from './lib/supabase'
+import { Routes, Route } from 'react-router'
+import Main from './components/Main'
 import AuthForm from './components/AuthForm'
-import Board from './components/Board'
+import TopNav from './components/TopNav'
 
+// 공통 상단 내비게이션과 경로별 화면을 조립하는 최상위 앱 컴포넌트임
 export default function App() {
-  const [session, setSession] = useState(null)
-  const [ready, setReady] = useState(false)
-  const [error, setError] = useState('')
-  const [signingOut, setSigningOut] = useState(false)
-
-  useEffect(() => {
-    // INITIAL_SESSION 이벤트로 저장된 세션도 전달받습니다.
-    // 이 콜백에서는 다른 Supabase 요청을 await하지 않습니다.
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, nextSession) => {
-        setSession(nextSession)
-        setReady(true)
-        setError('')
-      },
-    )
-    return () => subscription.unsubscribe()
-  }, [])
-
-  async function logout() {
-    setSigningOut(true)
-    setError('')
-    try {
-      const { error } = await supabase.auth.signOut()
-      if (error) throw error
-    } catch (err) {
-      setError(err instanceof Error ? err.message : '요청 처리 중 오류가 발생했습니다.')
-    } finally {
-      setSigningOut(false)
-    }
-  }
-
-  if (!ready) return <main><p role="status">로그인 상태 확인 중…</p></main>
-
   return (
-    <main>
-      <header className="topbar">
-        <h1>우리 반 게시판</h1>
-        {session && (
-          <div>
-            <span>{session.user.email}</span>{' '}
-            <button onClick={logout} disabled={signingOut}>
-              {signingOut ? '로그아웃 중…' : '로그아웃'}
-            </button>
-          </div>
-        )}
-      </header>
-      {error && <p role="alert" className="error">{error}</p>}
-      {session
-        ? <Board key={session.user.id} user={session.user} />
-        : <AuthForm />}
-    </main>
+    <>
+      {/* 모든 화면 상단에 한 번만 노출되는 내비게이션 바임 */}
+      <TopNav />
+      {/* 현재 URL 경로에 맞는 컴포넌트를 선택해 렌더링함 */}
+      <Routes>
+        <Route path="/" element={<Main />} />
+        <Route path="/auth" element={<AuthForm />} />
+      </Routes>
+    </>
   )
 }
